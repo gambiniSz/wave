@@ -1,0 +1,39 @@
+============================================================
+PROJETO WAVE - COMANDOS PARA INSTALAR E RODAR
+============================================================
+
+1. ENTRAR NA PASTA DO BACKEND
+-----------------------------
+cd backend
+
+
+2. INSTALAR AS DEPENDENCIAS (SEM PRECISAR DE SUDO OU VENV)
+----------------------------------------------------------
+python3 -m pip install --user --break-system-packages -r requirements.txt
+
+(Opcional - se preferir usar ambiente virtual venv):
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+
+
+3. LIGAR O SERVIDOR FASTAPI (UVICORN)
+-------------------------------------
+python3 -m uvicorn main:app --reload
+
+
+4. OPCIONAL: ATIVAR EXPLICACAO DA IA (OLLAMA CLOUD)
+---------------------------------------------------
+export OLLAMA_API_KEY="sua_chave_aqui"
+export OLLAMA_MODEL="gpt-oss:120b"
+python3 -m uvicorn main:app --reload
+
+
+5. LINKS PARA ACESSAR NO NAVEGADOR
+----------------------------------
+Painel Admin:      http://127.0.0.1:8000/pages/admin.html
+Portal do Usuario: http://127.0.0.1:8000/pages/usuario.html
+Chat IA:           http://127.0.0.1:8000/pages/chat.html
+Swagger (API):     http://127.0.0.1:8000/docs
+
+(Tambem funciona abrindo os arquivos de frontend/pages/ pelo Live Server)

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chat IA | Wave</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../static/style.css" />
+  <script src="../js/chat.js" defer></script>
+</head>
+<body class="public-body">
+
+  <header class="public-navbar">
+    <div style="display:flex; align-items:center; gap:14px;">
+      <div>
+        <h1 style="font-size:22px; font-weight:800; color:#ffffff;">WAVE</h1>
+        <p style="font-size:12px; color:#e0f2fe;">Ciência de Dados e IA</p>
+      </div>
+    </div>
+    <div class="actions">
+      <a href="admin.html" class="btn btn-white">Voltar ao Dashboard</a>
+      <a href="usuario.html" class="btn btn-white">Portal do Usuário</a>
+    </div>
+  </header>
+
+  <main class="public-container">
+    <div class="top-header">
+      <div>
+        <a href="admin.html" style="color:#0284c7; font-size:13px; font-weight:700; text-decoration:none;">← Voltar ao dashboard</a>
+        <h2 style="margin-top:6px;">Chat de Dados Wave</h2>
+        <p>Consulte os dados reais do banco Supabase com explicação assistida por IA.</p>
+      </div>
+    </div>
+
+    <section class="card" aria-labelledby="titulo-chat">
+      <div style="padding-bottom:14px; border-bottom:1px solid #e2e8f0;">
+        <h2 id="titulo-chat" style="font-size:18px; color:#0284c7;">Pergunte ao Sistema Wave</h2>
+      </div>
+      <div class="chat-corpo">
+        <form id="chat-form" class="chat-form">
+          <label for="chat-pergunta">Escolha uma pergunta</label>
+          <select id="chat-pergunta" required disabled>
+            <option value="">Aguardando a API…</option>
+          </select>
+          <button class="btn btn-primary" id="chat-enviar" type="submit" disabled>
+            Enviar
+          </button>
+        </form>
+
+        <p id="chat-status" role="status"></p>
+
+        <article id="chat-resposta" class="chat-resposta" hidden>
+          <h2 id="chat-enunciado"></h2>
+          <h3>Resultado dos Dados</h3>
+          <ul id="chat-dados"></ul>
+          <h3>Explicação da IA</h3>
+          <p id="chat-explicacao"></p>
+          <p id="chat-aviso" class="chat-aviso" hidden></p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+</body>
+</html>

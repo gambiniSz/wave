@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wave — Portal do Pescador & Previsão do Tempo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../static/style.css" />
+</head>
+<body class="public-body">
+
+  <header class="public-navbar">
+    <div style="display:flex; align-items:center; gap:14px;">
+      <div>
+        <h1 style="font-size:22px; font-weight:800; color:#ffffff;">WAVE</h1>
+        <p style="font-size:12px; color:#e0f2fe;">Meteorologia Náutica & Locais de Pesca</p>
+      </div>
+      <span id="badge-modo" class="badge offline">Offline</span>
+    </div>
+    <div class="actions">
+      <button onclick="usarMinhaLocalizacao()" class="btn btn-white">Usar Minha Localização Atual</button>
+      <a href="#sec-retirada" class="btn btn-white">Retirar Equipamento</a>
+      <a href="chat.html" class="btn btn-white">Abrir Chat IA</a>
+      <a href="admin.html" class="btn btn-white">Painel Admin</a>
+    </div>
+  </header>
+
+  <main class="public-container">
+
+    <div class="location-bar">
+      <button onclick="usarMinhaLocalizacao()" class="btn btn-primary">Detectar Meu Local (GPS)</button>
+      <div style="display:flex; gap:8px; flex:1; min-width:240px;">
+        <input id="input-busca-cidade" type="text" placeholder="Digite sua cidade ou região (ex: Maringá, Paranaguá, Guaratuba)..." onkeydown="if(event.key==='Enter') buscarCidade()" />
+        <button onclick="buscarCidade()" class="btn btn-primary">Buscar Cidade</button>
+      </div>
+      <select id="select-local-rapido" onchange="selecionarPontoRapido(this.value)" style="max-width:280px;">
+        <option value="">Selecione um local cadastrado...</option>
+      </select>
+    </div>
+
+    <div class="weather-hero">
+      <div>
+        <div style="font-size:12px; text-transform:uppercase; letter-spacing:1px; color:#bae6fd; font-weight:700;">Local Selecionado para Pesca</div>
+        <h2 id="clima-nome-local" style="font-size:28px; font-weight:800; margin-top:4px;">Carregando localização...</h2>
+        <div id="clima-coords-local" style="font-size:13px; color:#e0f2fe; margin-top:4px;"></div>
+        <div id="clima-condicao-atual" style="font-size:16px; font-weight:700; margin-top:10px; color:#ffffff;"></div>
+        <div id="clima-indice-pesca" class="fishing-badge">Calculando condição de pesca...</div>
+      </div>
+      <div style="text-align:right;">
+        <div id="clima-temp-atual" class="weather-temp">--°C</div>
+        <div id="clima-maxmin-hoje" style="font-size:14px; color:#e0f2fe; margin-top:8px; font-weight:600;">Máx: --°C | Mín: --°C</div>
+        <div id="clima-hora-atualizacao" style="font-size:11px; color:#bae6fd; margin-top:4px;"></div>
+      </div>
+    </div>
+
+    <div class="weather-details-grid">
+      <div class="detail-card">
+        <div class="detail-label">Sensação Térmica</div>
+        <div id="det-sensacao" class="detail-val">--°C</div>
+        <div id="det-sensacao-sub" class="detail-sub">Conforto térmico</div>
+      </div>
+      <div class="detail-card">
+        <div class="detail-label">Vento & Direção</div>
+        <div id="det-vento" class="detail-val">-- km/h</div>
+        <div id="det-rajada" class="detail-sub">Rajadas: -- km/h</div>
+      </div>
+      <div class="detail-card">
+        <div class="detail-label">Pressão Atmosférica</div>
+        <div id="det-pressao" class="detail-val">-- hPa</div>
+        <div id="det-pressao-sub" class="detail-sub">Atividade dos peixes</div>
+      </div>
+      <div class="detail-card">
+        <div class="detail-label">Umidade do Ar</div>
+        <div id="det-umidade" class="detail-val">--%</div>
+        <div id="det-nuvens" class="detail-sub">Nuvens: --%</div>
+      </div>
+      <div class="detail-card">
+        <div class="detail-label">Chuva Hoje</div>
+        <div id="det-chuva-mm" class="detail-val">-- mm</div>
+        <div id="det-chuva-prob" class="detail-sub">Probabilidade: --%</div>
+      </div>
+      <div class="detail-card">
+        <div class="detail-label">Índice UV Máximo</div>
+        <div id="det-uv" class="detail-val">--</div>
+        <div id="det-uv-sub" class="detail-sub">Incidência solar</div>
+      </div>
+      <div class="detail-card">
+        <div class="detail-label">Visibilidade</div>
+        <div id="det-visibilidade" class="detail-val">-- km</div>
+        <div class="detail-sub">Condição visual na água</div>
+      </div>
+      <div class="detail-card">
+        <div class="detail-label">Sol (Nascer / Pôr)</div>
+        <div id="det-sol" class="detail-val" style="font-size:18px;">--:-- / --:--</div>
+        <div class="detail-sub">Melhores horários</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:24px;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="color:#0284c7; font-size:17px;">Previsão Hora a Hora (Próximas 8 Horas)</h3>
+        <span style="font-size:12px; color:#64748b;">Temperatura, Chuva e Vento</span>
+      </div>
+      <div id="grid-horario" class="hourly-scroll"></div>
+    </div>
+
+    <div class="card" style="margin-bottom:32px;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="color:#0284c7; font-size:17px;">Previsão Detalhada para 7 Dias</h3>
+        <span style="font-size:12px; color:#64748b;">Planejamento Semanal de Pesca</span>
+      </div>
+      <div id="grid-previsao-dias" class="forecast-grid"></div>
+    </div>
+
+    <!-- ===== RETIRADA E DEVOLUÇÃO DE EQUIPAMENTOS ===== -->
+    <div id="sec-retirada" class="card" style="margin-bottom:32px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <h3 style="color:#0284c7; font-size:17px;">Retirada de Equipamento</h3>
+        <span style="font-size:12px; color:#64748b;">
+          Horário atual: <strong id="ret-relogio">--/--/---- --:--:--</strong>
+        </span>
+      </div>
+      <p style="font-size:13px; color:#64748b; margin:6px 0 14px;">
+        O horário da retirada é registrado automaticamente no momento em que você confirmar.
+      </p>
+
+      <form id="form-retirada-usuario" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; align-items:end;">
+        <div class="form-group">
+          <label>Seu nome *</label>
+          <input id="ret-nome" type="text" required placeholder="Nome completo" />
+        </div>
+        <div class="form-group">
+          <label>Equipamento *</label>
+          <select id="ret-equipamento" required>
+            <option value="">Carregando...</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Onde vai usar? *</label>
+          <input id="ret-local" type="text" required placeholder="Ex: Baía de Guaratuba - PR" />
+        </div>
+        <div class="form-group">
+          <label>Observação</label>
+          <input id="ret-obs" type="text" placeholder="Opcional" />
+        </div>
+        <div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Confirmar Retirada</button>
+        </div>
+      </form>
+
+      <hr style="margin:22px 0; border:none; border-top:1px solid #e2e8f0;" />
+
+      <h3 style="color:#0284c7; font-size:17px;">Devolver Equipamento</h3>
+      <p style="font-size:13px; color:#64748b; margin:6px 0 14px;">
+        Digite seu nome para ver o que você retirou. O horário da devolução também é automático.
+      </p>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <input id="dev-nome" type="text" placeholder="Seu nome" style="flex:1; min-width:220px;"
+               onkeydown="if(event.key==='Enter'){ event.preventDefault(); document.getElementById('btn-buscar-retiradas').click(); }" />
+        <button id="btn-buscar-retiradas" type="button" class="btn btn-primary">Ver Minhas Retiradas</button>
+      </div>
+      <div id="lista-minhas-retiradas" style="margin-top:14px;"></div>
+    </div>
+
+    <div class="top-header">
+      <div>
+        <h2>Locais de Pesca Permitidos & Monitorados</h2>
+        <p>Clique em qualquer local cadastrado abaixo para carregar a previsão do tempo exata daquela coordenada.</p>
+      </div>
+      <div class="filter-pills">
+        <button onclick="filtrarSituacao('TODOS', this)" class="pill active">Todos (<span id="pub-total">0</span>)</button>
+        <button onclick="filtrarSituacao('Liberado', this)" class="pill">Liberados (<span id="pub-liberados">0</span>)</button>
+        <button onclick="filtrarSituacao('Monitorado', this)" class="pill">Monitorados</button>
+        <button onclick="filtrarSituacao('Defeso / Restrito', this)" class="pill">Restritos</button>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <input id="busca-publica" type="text" oninput="renderizarVitrine()" placeholder="Filtrar locais de pesca por nome da área ou descrição..." />
+    </div>
+
+    <div id="grid-locais-publicos" class="spots-grid"></div>
+
+  </main>
+
+  <div id="toast" class="toast hidden">
+    <span id="toast-msg"></span>
+  </div>
+
+  <script src="../js/usuario.js"></script>
+  <script src="../js/equipamento.js"></script>
+</body>
+</html>

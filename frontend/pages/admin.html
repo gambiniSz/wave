@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wave — Painel Administrativo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../static/style.css" />
+</head>
+<body>
+
+  <aside class="sidebar">
+    <div>
+      <div class="brand">
+        <div>
+          <h1>WAVE</h1>
+          <p>Administração</p>
+        </div>
+        <span id="badge-modo" class="badge offline">Offline</span>
+      </div>
+
+      <nav class="menu">
+        <button onclick="mudarAba('dashboard')" id="nav-dashboard" class="nav-btn active">
+          <span>Dashboard</span>
+        </button>
+        <button onclick="mudarAba('pescadores')" id="nav-pescadores" class="nav-btn">
+          <span>Pescadores</span>
+          <span id="count-pescadores">0</span>
+        </button>
+        <button onclick="mudarAba('locais')" id="nav-locais" class="nav-btn">
+          <span>Locais de Pesca</span>
+          <span id="count-locais">0</span>
+        </button>
+        <button onclick="mudarAba('equipamentos')" id="nav-equipamentos" class="nav-btn">
+          <span>Equipamentos</span>
+          <span id="count-equipamentos">0</span>
+        </button>
+        <button onclick="mudarAba('emprestimos')" id="nav-emprestimos" class="nav-btn">
+          <span>Retiradas</span>
+          <span id="count-emprestimos">0</span>
+        </button>
+        <a href="chat.html" class="nav-btn">
+          <span>Chat IA</span>
+        </a>
+        <a href="usuario.html" class="nav-btn">
+          <span>Portal do Usuário</span>
+        </a>
+      </nav>
+    </div>
+
+    <div class="api-box">
+      <label>Servidor FastAPI</label>
+      <input id="input-api-url" type="text" value="http://127.0.0.1:8000" onchange="atualizarUrlBase(this.value)" />
+      <button onclick="sincronizarTudo()" class="btn btn-white" style="width:100%;">Sincronizar Dados</button>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="top-header">
+      <div>
+        <h2 id="titulo-pagina">Painel Administrativo Wave</h2>
+        <p id="subtitulo-pagina">Gerencie pescadores, locais de pesca e equipamentos conectados ao Supabase.</p>
+      </div>
+      <div class="actions">
+        <button onclick="abrirModalPescador()" class="btn btn-primary">+ Novo Pescador</button>
+        <button onclick="abrirModalLocal()" class="btn btn-primary">+ Novo Local de Pesca</button>
+        <button onclick="abrirModalEquipamento()" class="btn btn-white">+ Novo Equipamento</button>
+      </div>
+    </header>
+
+    <section id="sec-dashboard">
+      <div class="kpi-grid">
+        <div class="card">
+          <div class="card-title">Pescadores Cadastrados</div>
+          <div id="kpi-pescadores" class="card-value">0</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Locais Mapeados</div>
+          <div id="kpi-locais" class="card-value">0</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Áreas Liberadas</div>
+          <div id="kpi-liberados" class="card-value">0</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Equipamentos</div>
+          <div id="kpi-equipamentos" class="card-value">0</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Equipamentos em Uso</div>
+          <div id="kpi-em-uso" class="card-value">0</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="margin-bottom:10px; color:#0284c7;">Locais de Pesca Cadastrados</h3>
+          <div id="lista-resumo-locais"></div>
+        </div>
+        <div class="card">
+          <h3 style="margin-bottom:10px; color:#0284c7;">Equipamentos Registrados</h3>
+          <div id="lista-resumo-equipamentos"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-pescadores" class="hidden">
+      <div class="toolbar">
+        <input id="busca-pescador" type="text" oninput="renderizarPescadores()" placeholder="Pesquisar pescador por nome ou e-mail..." style="flex:1;" />
+        <button onclick="abrirModalPescador()" class="btn btn-primary">+ Cadastrar Pescador</button>
+      </div>
+      <div class="card">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Nome</th>
+              <th>E-mail</th>
+              <th>Telefone</th>
+              <th>Endereço</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tabela-pescadores"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="sec-locais" class="hidden">
+      <div class="toolbar">
+        <input id="busca-local" type="text" oninput="renderizarLocais()" placeholder="Pesquisar local de pesca por nome ou situação..." style="flex:1;" />
+        <button onclick="abrirModalLocal()" class="btn btn-primary">+ Cadastrar Local</button>
+      </div>
+      <div class="card">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Nome da Área</th>
+              <th>Coordenadas GPS</th>
+              <th>Situação</th>
+              <th>Descrição</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tabela-locais"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="sec-equipamentos" class="hidden">
+      <div class="toolbar">
+        <input id="busca-equipamento" type="text" oninput="renderizarEquipamentos()" placeholder="Pesquisar equipamento por nome ou tipo..." style="flex:1;" />
+        <button onclick="abrirModalEquipamento()" class="btn btn-primary">+ Cadastrar Equipamento</button>
+      </div>
+      <div class="card">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Nome</th>
+              <th>Tipo</th>
+              <th>Descrição</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tabela-equipamentos"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===== RETIRADAS DE EQUIPAMENTOS (histórico feito pelos usuários) ===== -->
+    <section id="sec-emprestimos" class="hidden">
+      <div class="toolbar">
+        <input id="busca-emprestimo" type="text" oninput="renderizarEmprestimos()" placeholder="Pesquisar por pescador, equipamento ou local de uso..." style="flex:1;" />
+        <select id="filtro-emprestimo" onchange="renderizarEmprestimos()" style="max-width:180px;">
+          <option value="">Todos</option>
+          <option value="em_uso">Em uso</option>
+          <option value="devolvido">Devolvidos</option>
+        </select>
+        <button onclick="carregarEmprestimos()" class="btn btn-white">Atualizar</button>
+      </div>
+      <div class="card">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Pescador</th>
+              <th>Equipamento</th>
+              <th>Local de Uso</th>
+              <th>Retirada</th>
+              <th>Devolução</th>
+              <th>Tempo de Uso</th>
+              <th>Situação</th>
+            </tr>
+          </thead>
+          <tbody id="tabela-emprestimos"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div id="modal-pescador" class="modal-overlay hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Dados do Pescador</h3>
+        <button onclick="fecharModais()" class="btn btn-secondary">X</button>
+      </div>
+      <form onsubmit="salvarPescador(event)">
+        <input type="hidden" id="pescador-id" />
+        <div class="form-group">
+          <label>Nome Completo *</label>
+          <input id="pescador-nome" type="text" required />
+        </div>
+        <div class="form-group">
+          <label>E-mail *</label>
+          <input id="pescador-email" type="email" required />
+        </div>
+        <div class="form-group">
+          <label>Telefone</label>
+          <input id="pescador-telefone" type="text" />
+        </div>
+        <div class="form-group">
+          <label>Endereço</label>
+          <input id="pescador-endereco" type="text" />
+        </div>
+        <div class="modal-footer">
+          <button type="button" onclick="fecharModais()" class="btn btn-secondary">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar Pescador</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-local" class="modal-overlay hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Local de Pesca</h3>
+        <button onclick="fecharModais()" class="btn btn-secondary">X</button>
+      </div>
+      <form onsubmit="salvarLocal(event)">
+        <input type="hidden" id="local-id" />
+        <div class="form-group">
+          <label>Nome da Área *</label>
+          <input id="local-nome-area" type="text" required placeholder="Ex: Baía de Guaratuba - PR" />
+        </div>
+        <div class="form-group">
+          <label>Latitude *</label>
+          <input id="local-latitude" type="number" step="any" required placeholder="-25.8825" />
+        </div>
+        <div class="form-group">
+          <label>Longitude *</label>
+          <input id="local-longitude" type="number" step="any" required placeholder="-48.5748" />
+        </div>
+        <div class="form-group">
+          <label>Situação</label>
+          <select id="local-situacao">
+            <option value="Liberado">Liberado</option>
+            <option value="Monitorado">Monitorado</option>
+            <option value="Defeso / Restrito">Defeso / Restrito</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Descrição</label>
+          <textarea id="local-descricao" rows="2"></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" onclick="fecharModais()" class="btn btn-secondary">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar Local</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-equipamento" class="modal-overlay hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Equipamento</h3>
+        <button onclick="fecharModais()" class="btn btn-secondary">X</button>
+      </div>
+      <form onsubmit="salvarEquipamento(event)">
+        <input type="hidden" id="equipamento-id" />
+        <div class="form-group">
+          <label>Nome do Equipamento *</label>
+          <input id="equipamento-nome" type="text" required />
+        </div>
+        <div class="form-group">
+          <label>Tipo</label>
+          <input id="equipamento-tipo" type="text" placeholder="Ex: Molinete, Rede, Barco..." />
+        </div>
+        <div class="form-group">
+          <label>Descrição</label>
+          <textarea id="equipamento-descricao" rows="2"></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" onclick="fecharModais()" class="btn btn-secondary">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar Equipamento</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden">
+    <span id="toast-msg"></span>
+  </div>
+
+  <script src="../js/script.js"></script>
+  <script src="../js/emprestimo.js"></script>
+</body>
+</html>
